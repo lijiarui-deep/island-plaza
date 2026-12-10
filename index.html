@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="forest">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漫游岛 · 岛民广场</title>
+<style>
+:root,html[data-theme="forest"]{
+  --ink:#163e36;--paper:#f6f5eb;--card:#fcfdf8;--card-elev:#ffffff;
+  --green:#235b49;--green-dark:#163d31;--muted:#4f6a5f;
+  --line:#d7e1d4;--line-soft:#e8efe5;--soft:#eff4e9;--active:#e1ece0;
+  --topbar:#f6f5ebe8;--warn:#8c482a;--focus:#ca7443;--lamp:#edc171;
+  --shadow-card:0 2px 10px #163e3608,0 14px 32px #163e360c;
+  --shadow-hover:0 6px 18px #163e360e,0 20px 40px #163e3614;
+  --inset:inset 0 1px 0 #ffffffd9;--pill-shadow:0 3px 10px #163d312e;
+  --warm-glow:#edc17138;--hero-sky:#e6f1e4;--hero-hill:#cddfc9;--hero-water:#b7dbd2;
+  --bg:radial-gradient(ellipse at 12% 0%,#e2efe0 0%,transparent 48rem),radial-gradient(ellipse at 88% 12%,#ebf4ea 0%,transparent 42rem),#f6f5eb;
+  --serif:"Noto Serif SC","Songti SC",STSong,SimSun,serif;
+  --sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+}
+html[data-theme="sand"]{
+  --ink:#3b2e1d;--paper:#faf5e9;--card:#fefcf6;--card-elev:#fffdf9;
+  --green:#8b5a2b;--green-dark:#6b421c;--muted:#6e5e49;
+  --line:#e3d6bc;--line-soft:#efe5d0;--soft:#f3ebd7;--active:#ede0c2;
+  --topbar:#faf5e9e8;
+  --shadow-card:0 2px 10px #3b2e1d08,0 14px 32px #3b2e1d0d;
+  --shadow-hover:0 6px 18px #3b2e1d0f,0 20px 40px #3b2e1d15;
+  --pill-shadow:0 3px 10px #6b421c30;--hero-sky:#f5e9cb;--hero-hill:#e7d5ad;--hero-water:#c6dbd2;
+  --bg:radial-gradient(ellipse at 14% 0%,#f5e6c2 0%,transparent 48rem),radial-gradient(ellipse at 88% 14%,#f8efe0 0%,transparent 42rem),#faf5e9;
+}
+html[data-theme="sea"]{
+  --ink:#163746;--paper:#f1f8fa;--card:#f8fcfe;--card-elev:#ffffff;
+  --green:#24647d;--green-dark:#17475b;--muted:#4d6e7c;
+  --line:#cce0e8;--line-soft:#dfedf2;--soft:#e7f2f6;--active:#d6eaf2;
+  --topbar:#f1f8fae8;
+  --shadow-card:0 2px 10px #16374608,0 14px 32px #1637460d;
+  --shadow-hover:0 6px 18px #1637460e,0 20px 40px #16374615;
+  --pill-shadow:0 3px 10px #17475b2e;--hero-sky:#dceef5;--hero-hill:#bedde9;--hero-water:#a1cfe0;
+  --bg:radial-gradient(ellipse at 14% 0%,#d7edf5 0%,transparent 48rem),radial-gradient(ellipse at 88% 14%,#e6f4f9 0%,transparent 42rem),#f1f8fa;
+}
+*{box-sizing:border-box}
+:where(button,a){font:inherit;color:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans);position:relative;overflow-x:hidden;transition:background 320ms ease,color 220ms ease}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}
+#app{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+
+/* ===== Topbar ===== */
+.topbar{position:sticky;top:0;z-index:20;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px clamp(14px,3vw,36px);background:var(--topbar);backdrop-filter:blur(18px) saturate(1.15);border-bottom:1px solid var(--line-soft);box-shadow:0 4px 20px #163e3606}
+.top-left,.top-center,.top-right{display:flex;align-items:center;gap:10px}
+.top-left{min-width:0}
+.top-center,.top-right{flex-shrink:0}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--active);color:var(--green);border:1px solid var(--line);box-shadow:var(--inset);flex-shrink:0}
+.brand-mark svg{width:18px;height:18px}
+.brand-title{margin:0;font:700 18px/1.2 var(--serif);letter-spacing:.03em;white-space:nowrap}
+.brand-sub{font-size:12px;color:var(--muted);padding-left:10px;border-left:1px solid var(--line);white-space:nowrap}
+.visitors{font-size:12px;color:var(--muted);padding:4px 11px;border-radius:99px;background:var(--soft);border:1px solid var(--line-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill-group{display:inline-flex;gap:3px;padding:3px;background:var(--soft);border:1px solid var(--line);border-radius:99px;box-shadow:inset 0 1px 2px #00000008}
+.pill-group button{border:0;background:transparent;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background-color 180ms,color 180ms,box-shadow 180ms}
+.pill-group button:hover:not([aria-pressed="true"]){color:var(--ink)}
+.pill-group button[aria-pressed="true"]{background:var(--green);color:#fff;box-shadow:var(--pill-shadow)}
+.text-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background-color 150ms,color 150ms}
+.text-btn:hover,.text-btn[aria-expanded="true"]{background:var(--active);color:var(--green)}
+.icon-btn{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;transition:background-color 150ms,color 150ms}
+.icon-btn:hover,.icon-btn[aria-expanded="true"]{background:var(--active);color:var(--ink)}
+.lamp-dot{width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 4px #edc17138;display:inline-block;animation:lamp-pulse 3.6s ease-in-out infinite}
+@keyframes lamp-pulse{0%,100%{box-shadow:0 0 0 3px #edc17130}50%{box-shadow:0 0 0 6px #edc1715a}}
+
+/* ===== Shell Grid ===== */
+.shell{width:100%;max-width:1280px;margin:0 auto;padding:22px clamp(14px,2.8vw,32px) 72px;display:grid;grid-template-columns:244px minmax(0,680px) 272px;justify-content:center;align-items:start;gap:26px}
+.rail-left,.rail-right{position:sticky;top:86px;display:flex;flex-direction:column;gap:14px}
+.main{min-width:0}
+.main.anim-fwd{animation:in-fwd 220ms cubic-bezier(.22,.8,.24,1)}
+.main.anim-back{animation:in-back 220ms cubic-bezier(.22,.8,.24,1)}
+@keyframes in-fwd{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes in-back{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes pop-react{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+/* ===== Rail Boxes ===== */
+.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:17px;box-shadow:var(--shadow-card),var(--inset)}
+.box-title{margin:0 0 11px;font:700 14px/1.3 var(--serif);letter-spacing:.02em;color:var(--ink)}
+.nav-list{display:flex;flex-direction:column;gap:4px}
+.nav-item{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;background:transparent;padding:8px 11px;border-radius:12px;font-size:13px;color:var(--ink);text-align:left;cursor:pointer;transition:background-color 150ms,color 150ms}
+.nav-item:hover{background:var(--soft)}
+.nav-item[aria-current="page"],.nav-item[aria-pressed="true"]{background:var(--active);color:var(--green);font-weight:700}
+.nav-item[aria-current="page"]::before,.nav-item[aria-pressed="true"]::before{content:"";position:absolute;left:3px;top:9px;bottom:9px;width:3px;border-radius:99px;background:var(--green)}
+.nav-main{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.nav-main svg{width:15px;height:15px;opacity:.78}
+.nav-count{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;background:var(--soft)}
+.nav-item[aria-current="page"] .nav-count,.nav-item[aria-pressed="true"] .nav-count{background:var(--card);color:var(--green)}
+
+.id-ticket{background:linear-gradient(180deg,var(--card),var(--soft))}
+.id-sub{font-size:12px;color:var(--muted)}
+.id-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:10px;border-top:1px dashed var(--line)}
+.id-row strong{font:700 14.5px/1.3 var(--serif);color:var(--ink)}
+
+/* ===== Right Rail: Lantern + Mood Horizon ===== */
+.side-light{background:radial-gradient(circle at 18% 10%,var(--warm-glow) 0%,transparent 58%),var(--card);border-color:color-mix(in srgb,var(--lamp) 42%,var(--line))}
+.light-btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.side-light .light-btns{flex-direction:column;gap:8px}
+.light-btns a,.light-btns button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;transition:transform 150ms,background-color 150ms}
+.side-light .light-btns a{border-radius:13px;padding:9px 12px}
+.light-btns .main{background:var(--green);color:#fff;border:0;box-shadow:var(--pill-shadow)}
+.light-btns .main:hover{background:var(--green-dark)}
+.light-btns .sec{border:1px solid var(--green);color:var(--green);background:transparent}
+.light-btns .sec:hover{background:var(--active)}
+
+.horizon-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--soft);border:1px solid var(--line-soft);margin-bottom:11px}
+.horizon-seg{height:100%;transition:width 260ms ease}
+.mood-filters{display:flex;flex-wrap:wrap;gap:6px}
+.mood-filter{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer;transition:border-color 140ms,background-color 140ms,color 140ms}
+.mood-filter:hover{border-color:var(--green);color:var(--ink)}
+.mood-filter[aria-pressed="true"]{background:var(--active);border-color:var(--green);color:var(--green);font-weight:700}
+
+/* ===== Hero Horizon Banner ===== */
+.hero-banner{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;margin-bottom:14px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(125deg,var(--hero-sky) 0%,var(--card) 68%);box-shadow:var(--shadow-card),var(--inset)}
+.hero-copy{position:relative;z-index:1;min-width:0}
+.hero-greeting{font:700 20px/1.3 var(--serif);color:var(--ink);margin:0 0 5px}
+.hero-desc{margin:0;font-size:13px;line-height:1.65;color:var(--muted)}
+.hero-art{width:170px;height:82px;flex-shrink:0;opacity:.92}
+.hero-art svg{width:100%;height:100%;stroke:none}
+
+/* ===== Mobile Bar ===== */
+.mobile-bar{display:none;flex-direction:column;gap:8px;margin-bottom:12px}
+.mobile-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:99px;padding:5px 13px;font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color 150ms,border-color 150ms,color 150ms}
+.chip:hover{border-color:var(--green);color:var(--ink);background:var(--soft)}
+.chip[aria-pressed="true"]{background:var(--active);border-color:var(--green);color:var(--green);font-weight:700}
+
+/* ===== Expandable Letterpress Composer ===== */
+.comp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-card),var(--inset)}
+.comp-prompt-btn{flex:1;min-width:180px;border:0;background:transparent;text-align:left;color:var(--muted);font-size:14px;padding:4px 6px;cursor:pointer;border-radius:10px}
+.comp-prompt-btn:hover{color:var(--ink)}
+.comp-quick-moods{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dot-pick{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;cursor:pointer;transition:transform 140ms,border-color 140ms}
+.dot-pick:hover{transform:scale(1.1);border-color:var(--green)}
+.dot-pick span{width:11px;height:11px;border-radius:50%;display:block}
+
+.composer{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:19px 21px;margin-bottom:14px;box-shadow:var(--shadow-card),var(--inset)}
+.comp-ribbon{position:absolute;top:0;left:0;right:0;height:3.5px;opacity:.78;transition:background 260ms ease}
+.comp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.comp-label{font:700 13.5px/1.3 var(--serif);color:var(--ink)}
+.comp-hint{font-size:12px;color:var(--muted)}
+.moods{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+.mood-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;background:var(--paper);font-size:12px;cursor:pointer;transition:transform 140ms,border-color 140ms,background-color 140ms}
+.mood-btn:hover{transform:translateY(-1px);border-color:var(--green)}
+.mood-btn[aria-pressed="true"]{border-color:var(--green);background:var(--active);color:var(--green);font-weight:700}
+.swatch{width:10px;height:10px;border-radius:50%;display:inline-block;transition:box-shadow 140ms}
+.mood-btn[aria-pressed="true"] .swatch{box-shadow:0 0 0 3px #ffffffcc,0 0 0 4.5px var(--green)}
+.textarea-wrap{position:relative}
+.textarea{width:100%;min-height:102px;resize:vertical;padding:14px 16px 30px;border:1px solid var(--line);border-radius:15px;background:var(--paper);color:var(--ink);font:15px/1.8 var(--sans);cursor:text;transition:border-color 160ms,box-shadow 160ms,background-color 160ms}
+.textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--active);outline:none;background:var(--card-elev)}
+.counter{position:absolute;right:14px;bottom:9px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;pointer-events:none}
+.comp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.comp-opts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.switch-label{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}
+.switch{position:relative;display:inline-flex;align-items:center;flex-shrink:0;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:36px;height:20px;margin:0;cursor:pointer}
+.switch-track{width:36px;height:20px;border-radius:99px;background:#c5cfc4;transition:background-color 180ms;position:relative}
+.switch-track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #00000024;transition:transform 180ms}
+.switch input:checked + .switch-track{background:var(--green)}
+.switch input:checked + .switch-track::after{transform:translateX(16px)}
+.switch input:focus-visible + .switch-track{outline:3px solid var(--focus);outline-offset:2px}
+
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:background-color 150ms,color 150ms,border-color 150ms}
+.btn-ghost:hover{background:var(--soft);color:var(--ink);border-color:var(--green)}
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--green);color:#fff;border-radius:99px;padding:8px 19px;font-size:13px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;box-shadow:var(--pill-shadow);transition:background-color 160ms,transform 140ms}
+.btn-primary svg{width:14px;height:14px}
+.btn-primary:hover:not(:disabled){background:var(--green-dark);transform:translateY(-1px)}
+.btn-primary:active:not(:disabled){transform:scale(.97)}
+.btn-primary:disabled{opacity:.58;cursor:default;box-shadow:none}
+.btn-warn{border:1px solid #d5c1b5;background:transparent;color:var(--warn);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;transition:background-color 150ms}
+.btn-warn:hover{background:#f3e8e1}
+
+/* ===== Care / Settings / Search ===== */
+.form-err{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:#f5ebe4;color:var(--warn);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.care-card{padding:19px 21px;border:1px solid #d9c3b6;border-left:4px solid var(--warn);border-radius:22px;background:var(--card);margin-bottom:14px;box-shadow:var(--shadow-card)}
+.care-card h3{margin:0 0 6px;font:700 18px/1.3 var(--serif);color:var(--ink)}
+.care-card p{margin:0 0 12px;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.care-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tel-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:99px;background:var(--green);color:#fff;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;border:0;box-shadow:var(--pill-shadow)}
+.tel-btn.alt{background:transparent;border:1px solid var(--green);color:var(--green);box-shadow:none}
+.settings-panel{margin:0 0 14px;padding:17px 19px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--shadow-card)}
+.set-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.set-row + .set-row{margin-top:13px;padding-top:13px;border-top:1px solid var(--line-soft)}
+.set-title{font-size:13.5px;font-weight:700}
+.set-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.55}
+.confirm-box{margin-top:11px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.confirm-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:9px}
+.search-row{display:flex;align-items:center;gap:9px;padding:9px 15px;margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:99px;box-shadow:0 2px 8px #163e3606;transition:border-color 160ms,box-shadow 160ms}
+.search-row svg{color:var(--muted)}
+.search-row input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:13.5px/1.4 var(--sans);outline:none}
+.search-row input:focus-visible{outline:none}
+.search-row:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--active)}
+
+/* ===== Feed Cards ===== */
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:21px 23px 18px;margin-bottom:14px;box-shadow:var(--shadow-card),var(--inset);transition:box-shadow 200ms,transform 200ms}
+.card:hover{box-shadow:var(--shadow-hover),var(--inset);transform:translateY(-1px)}
+.card-accent{position:absolute;left:0;top:21px;bottom:21px;width:3.5px;border-radius:0 4px 4px 0;opacity:.78}
+.card-folded{background:var(--soft);box-shadow:none;padding:16px 20px}
+.card-folded:hover{transform:none;box-shadow:none}
+.folded-toggle{width:100%;text-align:left;border:0;background:transparent;padding:0;cursor:pointer}
+.folded-title{font-size:13px;font-weight:700;color:var(--muted)}
+.folded-sub{font-size:12px;color:var(--muted);margin-top:4px;opacity:.85}
+.wait-badge{display:inline-flex;align-items:center;gap:5px;margin-bottom:10px;padding:3px 10px;border-radius:99px;background:#f5ebe4;font-size:11.5px;color:var(--warn);font-weight:700}
+.wait-badge svg{width:13px;height:13px}
+.card-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;font-size:12px;color:var(--muted);margin-bottom:11px}
+.mood-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:700}
+.mood-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.anon{font:700 15px/1.3 var(--serif);color:var(--ink)}
+.tag{padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--muted);font-size:11px}
+.care-tag{padding:2px 9px;border-radius:99px;background:#f5ebe4;color:var(--warn);font-weight:700;font-size:11px}
+.card-open{display:block;width:100%;text-align:left;border:0;background:transparent;padding:0;cursor:pointer}
+.body{margin:0;color:var(--ink);font-size:15.5px;line-height:1.88;letter-spacing:.012em;white-space:pre-wrap;word-break:break-word}
+.body.clamped{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.expand-btn{border:0;background:transparent;padding:4px 0;margin-top:4px;font-size:12px;font-weight:700;color:var(--green);cursor:pointer}
+.no-advice{margin:12px 0 0;padding:8px 12px;border-left:2px solid var(--line);border-radius:0 11px 11px 0;background:var(--soft);font-size:12px;color:var(--muted)}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+.react-group{display:flex;flex-wrap:wrap;gap:7px;flex:1;min-width:0}
+.react{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:99px;padding:6px 13px;font-size:12px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background-color 160ms,border-color 160ms,color 160ms,transform 140ms}
+.react svg{width:14px;height:14px;opacity:.85}
+.react:hover{border-color:var(--green);color:var(--ink);background:var(--soft)}
+.react:active{transform:scale(.96)}
+.react[aria-pressed="true"]{animation:pop-react 240ms ease}
+.react[data-type="hug"][aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff;box-shadow:var(--pill-shadow)}
+.react[data-type="hug"][aria-pressed="true"] svg{opacity:1;fill:currentColor}
+.react:not([data-type="hug"])[aria-pressed="true"]{border-color:var(--green);color:var(--green);font-weight:700;background:var(--active)}
+.right-acts{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.reply-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--muted);padding:6px 10px;border-radius:99px;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;transition:background-color 150ms,color 150ms}
+.reply-btn:hover,.reply-btn[aria-expanded="true"]{background:var(--active);color:var(--green)}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:118px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 28px #183d3224;z-index:12}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 11px;border-radius:9px;font-size:12px;color:var(--ink);cursor:pointer}
+.menu button:hover{background:var(--soft)}
+.menu button.warn{color:var(--warn)}
+
+/* ===== Inline Marginalia & Floor Detail ===== */
+.inline-comments{margin-top:13px;padding:12px 15px;border-radius:15px;background:var(--soft);border:1px solid var(--line-soft);border-left:3px solid var(--line)}
+.inline-item{padding:6px 0;font-size:13.5px;line-height:1.65;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.inline-item + .inline-item{border-top:1px solid var(--line-soft)}
+.inline-text{min-width:0;word-break:break-word}
+.inline-author{font-weight:700;color:var(--ink);margin-right:4px}
+.inline-time{font-size:11px;color:var(--muted);margin-left:6px}
+.inline-acts{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;opacity:.62;transition:opacity 150ms}
+.inline-item:hover .inline-acts,.inline-item:focus-within .inline-acts{opacity:1}
+.inline-more{border:0;background:transparent;padding:5px 0 0;font-size:12px;font-weight:700;color:var(--green);cursor:pointer}
+.inline-form{margin-top:9px;padding-top:9px;border-top:1px solid var(--line-soft)}
+.inline-row{display:flex;gap:8px;align-items:flex-end}
+.inline-input{flex:1;min-height:42px;max-height:120px;resize:vertical;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:13.5px/1.6 var(--sans);cursor:text;transition:border-color 150ms,box-shadow 150ms}
+.inline-input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--active);outline:none}
+.slow-hint{font-size:12px;color:var(--warn);line-height:1.45;margin-top:6px}
+
+.floor-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.back-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);padding:6px 14px 6px 10px;border-radius:99px;font-size:13px;font-weight:700;color:var(--green);cursor:pointer;box-shadow:0 1px 4px #163e3608;transition:background-color 150ms}
+.back-pill:hover{background:var(--active)}
+.replies-head{font:700 14px/1.3 var(--serif);color:var(--muted);margin:18px 0 11px;font-variant-numeric:tabular-nums}
+.reply-item{padding:16px 19px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:10px;box-shadow:var(--shadow-card)}
+.floor-tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);font-variant-numeric:tabular-nums}
+.reply-composer{margin-top:14px;padding:17px 19px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow-card)}
+.reply-composer textarea{min-height:88px;padding-bottom:14px}
+.reply-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+
+/* ===== Sanctuary Subviews (Bench & Light) ===== */
+.sanctuary-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--shadow-card),var(--inset)}
+.sanctuary-card h3{margin:0 0 10px;font:700 22px/1.3 var(--serif);color:var(--ink)}
+.sanctuary-card p{margin:0;font-size:14.5px;line-height:1.85;color:var(--muted)}
+.light-centerpiece{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.light-orb{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff8df 0%,#edc171 58%,#d6a24c 100%);box-shadow:0 0 0 10px #edc17126,0 0 32px #edc17188;display:grid;place-items:center;color:#5d3c11;flex-shrink:0}
+.light-orb svg{width:24px;height:24px}
+
+.bench-stage{display:flex;flex-direction:column;gap:16px}
+.bench-timer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 20px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+.clock{font:700 30px/1.2 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}
+.breath-box{display:flex;align-items:center;gap:20px;padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:var(--paper)}
+.breath-outer{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--active) 0%,transparent 72%);transition:transform 3.8s ease-in-out;flex-shrink:0}
+.breath-mid{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px dashed color-mix(in srgb,var(--green) 42%,transparent);transition:transform 3.8s ease-in-out}
+.breath-orb{width:38px;height:38px;border-radius:50%;background:var(--active);border:2px solid var(--green);transition:transform 3.8s ease-in-out,background-color 600ms}
+[data-phase="inhale"].breath-outer,[data-phase="hold"].breath-outer{transform:scale(1.16)}
+[data-phase="exhale"].breath-outer{transform:scale(.92)}
+[data-phase="inhale"].breath-mid,[data-phase="hold"].breath-mid{transform:scale(1.18)}
+[data-phase="exhale"].breath-mid{transform:scale(.9)}
+[data-phase="inhale"].breath-orb{transform:scale(1.2);background:var(--green);opacity:.84}
+[data-phase="hold"].breath-orb{transform:scale(1.2)}
+[data-phase="exhale"].breath-orb{transform:scale(.86)}
+
+.note-card{position:relative;overflow:hidden;padding:20px 22px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+.note-card::before{content:"“";position:absolute;right:20px;top:6px;font:700 58px/1 var(--serif);color:var(--green);opacity:.13;pointer-events:none}
+.note-card .body{font-family:var(--serif);font-size:16px;line-height:1.9}
+
+.disclaimer{margin:18px 0 0;font-size:12px;color:var(--muted);line-height:1.6;text-align:center}
+.empty{padding:42px 20px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.75;background:var(--card);border:1px dashed var(--line);border-radius:22px}
+.empty button{margin-top:12px;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:99px;padding:6px 16px;font-size:12px;font-weight:700;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;padding:10px 18px;border-radius:99px;background:#163e36ee;color:#f9f8ef;font-size:12px;line-height:1.45;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity 180ms,transform 180ms;box-shadow:0 8px 24px #163e3633;max-width:calc(100vw - 32px)}
+.toast[data-show]{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1100px){
+  .shell{grid-template-columns:216px minmax(0,1fr)}
+  .rail-right{display:none}
+}
+@media(max-width:820px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:14px 12px 54px}
+  .rail-left{display:none}
+  .mobile-bar{display:flex}
+  .brand-sub,.visitors,.top-center .theme-switch{display:none}
+  .hero-art{width:128px;height:66px}
+  .card{padding:18px 18px 16px}
+}
+@media(max-width:520px){
+  .topbar{padding:7px 12px;gap:6px}
+  .brand-title{font-size:16px}
+  .pill-group button{padding:4px 9px;font-size:11px}
+  .hero-banner{padding:16px}
+  .hero-art{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .lamp-dot,.main.anim-fwd,.main.anim-back,.react[aria-pressed="true"]{animation:none!important}
+  body,.pill-group button,.nav-item,.card,.react,.toast,.switch-track,.switch-track::after,.breath-outer,.breath-mid,.breath-orb,.comp-ribbon,.btn-primary,.mood-btn,.horizon-seg{transition:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  body::before{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+
+  const BOARDS = ['全部', '随便说说', '今天很难', '睡不着的夜', '小确幸', '互助问答', '吃药与复诊'];
+  const POST_BOARDS = BOARDS.slice(1);
+  const THEMES = [
+    { key: 'forest', label: '森林' },
+    { key: 'sand', label: '沙洲' },
+    { key: 'sea', label: '浅海' }
+  ];
+  const MOODS = [
+    { key: '沉', color: '#4a655b', desc: '心里压着一点东西' },
+    { key: '乱', color: '#8c482a', desc: '思绪绕成一团' },
+    { key: '空', color: '#9ab0a7', desc: '隔着一层玻璃' },
+    { key: '紧', color: '#7a6855', desc: '肩膀一直端着' },
+    { key: '轻', color: '#659467', desc: '稍微松了一口气' },
+    { key: '亮', color: '#c79d4b', desc: '碰见了一点微光' }
+  ];
+  const MOOD_MAP = Object.fromEntries(MOODS.map(m => [m.key, m]));
+  const SENSITIVE = [
+    '不想活了', '不想活', '想死', '去死', '自杀', '轻生', '自伤',
+    '割腕', '跳楼', '结束生命', '活不下去', '活着没意思',
+    '告别这个世界', '遗书', '再见了这个世界'
+  ];
+  const NAME_PREFIX = ['凌晨四点的', '潮湿的', '刚下过雨的', '靠窗的', '没寄出的', '走廊尽头的', '周二傍晚的', '路灯下的', '慢半拍的', '温热的', '安静的', '折叠起来的'];
+  const NAME_NOUN = ['塑料椅', '第七盏灯', '旧书签', '纸杯', '备用钥匙', '长凳', '水壶', '窗台猫', '面包店', '旧耳机', '铅笔头', '风铃'];
+
+  const SVG = {
+    plaza: '<path d="M4 19h16M6 19V7h12v12M9 11h6M9 14h4M18 7V4m-2 0h4"/>',
+    board: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>',
+    bench: '<path d="M4 13h16M5 13V9h14v4M6 13v5M18 13v5"/>',
+    lamp: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+    hug: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+    heard: '<path d="M6 12a6 6 0 0 1 12 0c0 4-3 5-3 7.5a2 2 0 0 1-4 0"/><path d="M10 12a2 2 0 1 1 4 0c0 1.3-1 2-1.5 2.8"/>',
+    meToo: '<circle cx="9.5" cy="12" r="5"/><circle cx="14.5" cy="12" r="5"/>',
+    comment: '<path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 1 1 18 0Z"/>',
+    send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>',
+    phone: '<path d="M6.5 4h3l1.3 3.5-1.8 1.5a11 11 0 0 0 6 6l1.5-1.8L20 14.5v3a2 2 0 0 1-2.2 2A15.8 15.8 0 0 1 4.5 6.2 2 2 0 0 1 6.5 4Z"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.8"/>',
+    gear: '<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.5-2-3.4-2.4.9a7.4 7.4 0 0 0-2-1.2L14.5 3h-5l-.4 2.6a7.4 7.4 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.5a7.4 7.4 0 0 0 0 2.4l-2 1.5 2 3.4 2.4-.9a7.4 7.4 0 0 0 2 1.2L9.5 21h5l.4-2.6a7.4 7.4 0 0 0 2-1.2l2.4.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0 2 5M20 5v6h-6"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    back: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+    more: '<circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+    pen: '<path d="M12 20h8M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+  };
+  const svgIcon = name => `<svg aria-hidden="true" viewBox="0 0 24 24">${SVG[name] || ''}</svg>`;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cssEsc = s => String(s).replace(/([^a-zA-Z0-9_-])/g, '\\$1');
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch {} }
+  function randomName() {
+    return NAME_PREFIX[Math.floor(Math.random() * NAME_PREFIX.length)] + NAME_NOUN[Math.floor(Math.random() * NAME_NOUN.length)];
+  }
+  function getClientId(create) {
+    let id = lsGet('plaza.v2.clientId');
+    if (!id && create) {
+      id = 'c2_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      lsSet('plaza.v2.clientId', id);
+    }
+    return id || '';
+  }
+  function getAnonName(create) {
+    let name = lsGet('plaza.v2.anonName');
+    if (!name) {
+      name = randomName();
+      if (create) lsSet('plaza.v2.anonName', name);
+    }
+    return name;
+  }
+  function validTheme(t) { return t === 'forest' || t === 'sand' || t === 'sea' ? t : 'forest'; }
+  function relTime(ts) {
+    const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (sec < 60) return '刚刚';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return `${min} 分钟前`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr} 小时前`;
+    return `${Math.floor(hr / 24)} 天前`;
+  }
+  function greetingByHour() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 11) return '清晨好，风刚从海面过来';
+    if (h >= 11 && h < 17) return '午后好，可以慢一点说';
+    if (h >= 17 && h < 22) return '傍晚好，广场的灯亮着';
+    return '夜深了，这里一直有人醒着';
+  }
+  function isWaitingPost(post) {
+    return post.status === 'visible' && post.replyCount === 0 && (Date.now() - post.createdAt) > 1800000;
+  }
+  function hasSensitiveWord(text) {
+    return SENSITIVE.some(w => text.includes(w));
+  }
+  function formatClock(sec) {
+    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  /* ===== 初始示例数据与本地持久化 ===== */
+  function buildSeedData() {
+    const now = Date.now(), m = 60000;
+    const rows = [
+      ['p1', '今天很难', '沉', '凌晨四点的第二盏灯', '我妈今天又问我什么时候能找到工作。我说快了。其实我连简历都没打开过。', false, false, 23, 25],
+      ['p2', '睡不着的夜', '乱', '潮湿的第七盏灯', '三点半。第五次看手机。明知道不会有消息。', false, false, 41, 215],
+      ['p3', '小确幸', '轻', '把耳机落在图书馆的人', '今天下楼买咖啡，店员记得我要少冰。就这一件小事，撑了我一整天。', true, false, 18, 52],
+      ['p4', '随便说说', '空', '刚下过雨的塑料椅', '说不上难过，就是觉得一切都隔着一层玻璃。', false, false, 30, 140],
+      ['p5', '吃药与复诊', '紧', '药盒上的星期三', '换药第四天。手抖，但是脑子安静了点。不知道算不算好。', true, false, 12, 78],
+      ['p6', '互助问答', '乱', '没用过的备用钥匙', '有人试过跟辅导员说吗？我怕说了以后被记档。', true, false, 21, 110],
+      ['p7', '今天很难', '沉', '洗了三遍的杯子', '今天什么都没做成。连起床都用了两个小时。', false, false, 27, 95],
+      ['p8', '随便说说', '亮', '窗台上那只不走的猫', '连续第七天出门散步了。就绕着小区走一圈。但我去了。', true, false, 33, 18],
+      ['p9', '睡不着的夜', '紧', '数到四百三十七', '明天要交的东西一个字没动。现在四点。', false, false, 19, 64],
+      ['p10', '小确幸', '轻', '周二的面包店', '老板多给了一个可颂，说"今天的有点小"。', true, false, 9, 44],
+      ['p11', '今天很难', '空', '被退回来的快递', '我不知道该跟谁说。所以就写在这里了。', false, true, 52, 290],
+      ['p12', '互助问答', '紧', '第一次挂心理科的人', '挂了号又取消了。有人真的去过吗？大概是什么样？', true, false, 21, 165]
+    ];
+    const replies = [
+      { id: 'r1', postId: 'p1', body: '我也有过打开文档光标闪了半小时的时候。怕被问，也怕自己先撑不住。', anonName: '路灯下的长凳', createdAt: now - 19 * m, status: 'visible', clientId: 'seed-r1' },
+      { id: 'r2', postId: 'p1', body: '没打开也没关系。今晚先睡一觉，天亮了再看。', anonName: '没带伞的星期五', createdAt: now - 11 * m, status: 'visible', clientId: 'seed-r2' },
+      { id: 'r3', postId: 'p6', body: '我大二时找过一次，主要在聊最近睡得怎么样。如果你还没准备好，也可以先只问最基础的流程。', anonName: '走廊尽头的窗', createdAt: now - 82 * m, status: 'visible', clientId: 'seed-r3' }
+    ];
+    const posts = rows.map(([id, board, mood, anonName, body, allowAdvice, care, hug, ago]) => ({
+      id, board, mood, body, anonName, allowAdvice, care, createdAt: now - ago * m,
+      reactions: { hug, heard: Math.max(2, Math.floor(hug / 3)), meToo: Math.max(1, Math.floor(hug / 5)) },
+      replyCount: replies.filter(r => r.postId === id).length, status: 'visible', clientId: 'seed-' + id
+    }));
+    const benchNotes = [
+      { id: 'b1', body: '风吹过来的时候，先把肩膀放下来。不用急着把今晚想明白。', anonName: '木牌下的影子', createdAt: now - 180 * m, clientId: 'seed-b1' },
+      { id: 'b2', body: '如果你刚下晚课或者刚加完班，这里留了一条空长椅给你坐三分钟。', anonName: '路灯旁的长凳', createdAt: now - 140 * m, clientId: 'seed-b2' },
+      { id: 'b3', body: '今天只喝了两杯温水，也算照顾过自己了。', anonName: '靠窗的纸杯', createdAt: now - 95 * m, clientId: 'seed-b3' },
+      { id: 'b4', body: '不想说话也没关系，盯着海面看一会儿就走。', anonName: '没寄出的明信片', createdAt: now - 70 * m, clientId: 'seed-b4' },
+      { id: 'b5', body: '昨晚失眠的人，希望你今天下午能补上一个十五分钟的盹。', anonName: '周二傍晚的风铃', createdAt: now - 40 * m, clientId: 'seed-b5' },
+      { id: 'b6', body: '把手机倒扣在桌上五分钟，耳朵会安静很多。', anonName: '安静的旧书签', createdAt: now - 15 * m, clientId: 'seed-b6' }
+    ];
+    return { posts, replies, benchNotes, reactions: {}, reports: {}, cooldowns: {} };
+  }
+
+  let memDB = null;
+  function loadDB() {
+    if (!memDB) {
+      const raw = lsGet('plaza.v2.db');
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.posts)) {
+            parsed.replies ||= []; parsed.reactions ||= {}; parsed.reports ||= {}; parsed.cooldowns ||= {};
+            if (!Array.isArray(parsed.benchNotes)) parsed.benchNotes = buildSeedData().benchNotes;
+            memDB = parsed;
+            return memDB;
+          }
+        } catch {}
+      }
+      memDB = buildSeedData();
+    }
+    return memDB;
+  }
+  function saveDB(db) {
+    memDB = db;
+    lsSet('plaza.v2.db', JSON.stringify(db));
+  }
+
+  const Store = {
+    queryPosts({ board, sort, clientId }) {
+      const db = loadDB();
+      const visible = db.posts.filter(p => p.status !== 'removed');
+      const boardCounts = { 全部: visible.length };
+      const moodCounts = Object.fromEntries(MOODS.map(m => [m.key, 0]));
+      for (const p of visible) {
+        boardCounts[p.board] = (boardCounts[p.board] || 0) + 1;
+        if (moodCounts[p.mood] !== undefined) moodCounts[p.mood] += 1;
+      }
+      const list = visible.filter(p => !board || board === '全部' || p.board === board).slice();
+      list.sort((a, b) => {
+        if (sort === 'waiting') {
+          const wa = isWaitingPost(a), wb = isWaitingPost(b);
+          if (wa !== wb) return wa ? -1 : 1;
+          if (wa && wb) return a.createdAt - b.createdAt;
+        }
+        return b.createdAt - a.createdAt;
+      });
+      const items = list.map(p => ({
+        ...p,
+        myReactions: clientId ? ['hug', 'heard', 'meToo'].filter(t => (db.reactions[`${p.id}:${t}`] || []).includes(clientId)) : [],
+        previewReplies: db.replies.filter(r => r.postId === p.id && r.status !== 'removed').sort((a, b) => a.createdAt - b.createdAt).slice(-3)
+      }));
+      const visitors = new Set(visible.map(p => p.clientId));
+      if (clientId) visitors.add(clientId);
+      return { items, totalVisible: visible.length, boardCounts, moodCounts, todayVisitors: visitors.size };
+    },
+    createPost({ board, mood, body, allowAdvice, care, clientId, anonName }) {
+      const db = loadDB();
+      const text = String(body || '').trim();
+      if (!text) throw Object.assign(new Error('empty'), { code: 400 });
+      const cd = db.cooldowns[clientId] || {};
+      const wait = Math.ceil(((cd.post || 0) + 3000 - Date.now()) / 1000);
+      if (wait > 0) throw Object.assign(new Error('cooldown'), { code: 429, retryAfter: wait });
+      const post = {
+        id: 'p2_' + Math.random().toString(36).slice(2, 10),
+        board, mood, body: text, anonName, allowAdvice: Boolean(allowAdvice),
+        care: Boolean(care) || hasSensitiveWord(text),
+        createdAt: Date.now(), reactions: { hug: 0, heard: 0, meToo: 0 }, replyCount: 0, status: 'visible', clientId
+      };
+      db.posts.push(post);
+      (db.cooldowns[clientId] ||= {}).post = Date.now();
+      saveDB(db);
+      return post;
+    },
+    react(postId, type, clientId) {
+      const db = loadDB();
+      const post = db.posts.find(p => p.id === postId && p.status !== 'removed');
+      if (!post) throw new Error('not_found');
+      const key = `${postId}:${type}`, list = (db.reactions[key] ||= []), idx = list.indexOf(clientId);
+      if (idx >= 0) { list.splice(idx, 1); post.reactions[type] = Math.max(0, (post.reactions[type] || 0) - 1); }
+      else { list.push(clientId); post.reactions[type] = (post.reactions[type] || 0) + 1; }
+      saveDB(db);
+      return { reactions: { ...post.reactions }, myReactions: ['hug', 'heard', 'meToo'].filter(t => (db.reactions[`${postId}:${t}`] || []).includes(clientId)) };
+    },
+    listReplies(postId) {
+      const db = loadDB();
+      return db.replies.filter(r => r.postId === postId && r.status !== 'removed').sort((a, b) => a.createdAt - b.createdAt);
+    },
+    createReply(postId, { body, clientId, anonName }) {
+      const db = loadDB();
+      const post = db.posts.find(p => p.id === postId && p.status !== 'removed');
+      if (!post) throw new Error('not_found');
+      const text = String(body || '').trim();
+      if (!text) throw Object.assign(new Error('empty'), { code: 400 });
+      const cd = db.cooldowns[clientId] || {};
+      const wait = Math.ceil(((cd.reply || 0) + 2000 - Date.now()) / 1000);
+      if (wait > 0) throw Object.assign(new Error('cooldown'), { code: 429, retryAfter: wait });
+      const rep = { id: 'r2_' + Math.random().toString(36).slice(2, 10), postId, body: text, anonName, createdAt: Date.now(), status: 'visible', clientId };
+      db.replies.push(rep);
+      post.replyCount = db.replies.filter(r => r.postId === postId && r.status !== 'removed').length;
+      (db.cooldowns[clientId] ||= {}).reply = Date.now();
+      saveDB(db);
+      return rep;
+    },
+    deleteReply(replyId, clientId) {
+      const db = loadDB();
+      const rep = db.replies.find(r => r.id === replyId && r.status !== 'removed');
+      if (!rep || rep.clientId !== clientId) throw new Error('forbidden');
+      rep.status = 'removed';
+      const post = db.posts.find(p => p.id === rep.postId);
+      if (post) post.replyCount = db.replies.filter(r => r.postId === post.id && r.status !== 'removed').length;
+      saveDB(db);
+    },
+    deletePost(postId, clientId) {
+      const db = loadDB();
+      const post = db.posts.find(p => p.id === postId);
+      if (!post || post.clientId !== clientId) throw new Error('forbidden');
+      post.status = 'removed';
+      for (const r of db.replies) if (r.postId === postId) r.status = 'removed';
+      saveDB(db);
+    },
+    report(targetType, targetId, clientId) {
+      const db = loadDB();
+      const target = (targetType === 'post' ? db.posts : db.replies).find(x => x.id === targetId && x.status !== 'removed');
+      if (!target) throw new Error('not_found');
+      const key = `${targetType}:${targetId}`, list = (db.reports[key] ||= []);
+      if (!list.includes(clientId)) list.push(clientId);
+      if (list.length >= 3 && target.status === 'visible') target.status = 'folded';
+      saveDB(db);
+      return target.status;
+    },
+    listBench() {
+      return loadDB().benchNotes.slice().sort((a, b) => b.createdAt - a.createdAt);
+    },
+    createBenchNote({ body, anonName, clientId }) {
+      const db = loadDB();
+      const text = String(body || '').trim();
+      if (!text || text.length > 200) throw new Error('invalid');
+      const note = { id: 'b2_' + Math.random().toString(36).slice(2, 10), body: text, anonName, createdAt: Date.now(), clientId };
+      db.benchNotes.push(note);
+      saveDB(db);
+      return note;
+    },
+    clearAll() {
+      memDB = null;
+      ['plaza.v2.db', 'plaza.v2.clientId', 'plaza.v2.anonName', 'plaza.v2.minor'].forEach(lsDel);
+    }
+  };
+
+  /* ===== 状态管理 ===== */
+  const appEl = document.getElementById('app');
+  const toastEl = document.getElementById('toast');
+  let toastTimer = 0, sitTimer = 0, breathTimer = 0;
+
+  const state = {
+    view: 'board',
+    anim: '',
+    theme: validTheme(lsGet('plaza.v2.theme')),
+    board: '全部',
+    moodFilter: '',
+    mineOnly: false,
+    sort: 'latest',
+    search: '',
+    composerOpen: false,
+    settingsOpen: false,
+    confirmClear: false,
+    minorMode: lsGet('plaza.v2.minor') === '1',
+    draft: { mood: '沉', board: '随便说说', body: '', noAdvice: false, anonName: getAnonName(false) },
+    publishError: '',
+    carePrompt: false,
+    posts: [],
+    boardCounts: {},
+    moodCounts: {},
+    totalVisible: 0,
+    todayVisitors: 12,
+    activePostId: null,
+    replies: [],
+    replyDraft: '',
+    replyError: '',
+    expandedIds: new Set(),
+    unfoldedIds: new Set(),
+    inlineOpenIds: new Set(),
+    inlineDrafts: {},
+    inlineErrors: {},
+    openMenuId: null,
+    benchSitting: false,
+    benchSec: 0,
+    breathActive: false,
+    breathPhase: 'inhale',
+    benchNotes: Store.listBench(),
+    benchIndex: 0,
+    benchDraft: '',
+    benchError: ''
+  };
+
+  document.documentElement.dataset.theme = state.theme;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.setAttribute('data-show', '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.removeAttribute('data-show'), 2500);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(`已复制 ${text}`);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(`已复制 ${text}`); }
+      catch { showToast(`号码是 ${text}`); }
+      ta.remove();
+    }
+  }
+
+  function refreshData() {
+    const res = Store.queryPosts({ board: state.board, sort: state.sort, clientId: getClientId(false) });
+    state.posts = res.items;
+    state.boardCounts = res.boardCounts;
+    state.moodCounts = res.moodCounts;
+    state.totalVisible = res.totalVisible;
+    state.todayVisitors = res.todayVisitors;
+    if (state.view === 'post' && state.activePostId) {
+      state.replies = Store.listReplies(state.activePostId);
+    }
+  }
+
+  function stopBenchTimers() {
+    if (sitTimer) { clearInterval(sitTimer); sitTimer = 0; }
+    if (breathTimer) { clearInterval(breathTimer); breathTimer = 0; }
+    state.benchSitting = false;
+    state.breathActive = false;
+  }
+
+  function startSitTimer() {
+    if (sitTimer) clearInterval(sitTimer);
+    state.benchSitting = true;
+    state.benchSec = 0;
+    sitTimer = setInterval(() => {
+      state.benchSec += 1;
+      const el = appEl.querySelector('#v2-bench-clock');
+      if (el) el.textContent = formatClock(state.benchSec);
+    }, 1000);
+  }
+
+  function startBreathTimer() {
+    if (breathTimer) clearInterval(breathTimer);
+    state.breathActive = true;
+    const cycle = [
+      { p: 'inhale', t: '慢慢吸气', sec: 4 },
+      { p: 'hold', t: '轻轻停住', sec: 2 },
+      { p: 'exhale', t: '缓缓呼气', sec: 6 }
+    ];
+    let idx = 0, left = cycle[0].sec;
+    const syncUI = () => {
+      state.breathPhase = cycle[idx].p;
+      for (const cls of ['.breath-outer', '.breath-mid', '.breath-orb']) {
+        const el = appEl.querySelector(cls);
+        if (el) el.dataset.phase = state.breathPhase;
+      }
+      const txt = appEl.querySelector('#v2-breath-text');
+      if (txt) txt.textContent = `${cycle[idx].t} · ${left} 秒`;
+    };
+    setTimeout(syncUI, 20);
+    breathTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) { idx = (idx + 1) % 3; left = cycle[idx].sec; }
+      syncUI();
+    }, 1000);
+  }
+
+  function focusKeyFor(el) {
+    if (!(el instanceof Element)) return '';
+    const act = el.dataset.action;
+    if (!act) return '';
+    const parts = [`[data-action="${cssEsc(act)}"]`];
+    for (const k of ['id', 'type', 'sort', 'board', 'mood', 'theme']) {
+      if (el.dataset[k]) parts.push(`[data-${k}="${cssEsc(el.dataset[k])}"]`);
+    }
+    return parts.join('');
+  }
+
+  function renderAndKeepFocus(sel) {
+    const sy = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    render();
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, sy);
+    if (sel) {
+      const target = appEl.querySelector(sel);
+      if (target) target.focus({ preventScroll: true });
+    }
+  }
+
+  function navigate(nextView, dir) {
+    if (state.view === 'bench' && nextView !== 'bench') stopBenchTimers();
+    state.openMenuId = null;
+    state.carePrompt = false;
+    state.anim = dir || '';
+    state.view = nextView;
+    refreshData();
+    render();
+    if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+    const ft = appEl.querySelector('.main .back-pill, .topbar button, .textarea');
+    if (ft) ft.focus({ preventScroll: true });
+  }
+
+  /* ===== 视图模板 ===== */
+  function themeSwitchHTML(cls) {
+    return `<div class="pill-group${cls ? ' ' + cls : ''}" role="group" aria-label="场景主题">
+      ${THEMES.map(t => `<button type="button" data-action="set-theme" data-theme="${t.key}" aria-pressed="${state.theme === t.key}">${t.label}</button>`).join('')}
+    </div>`;
+  }
+
+  function topbarHTML() {
+    return `<header class="topbar">
+      <div class="top-left">
+        <span class="brand-mark" aria-hidden="true">${svgIcon('plaza')}</span>
+        <h1 class="brand-title">岛民广场</h1>
+        <span class="brand-sub">这里不发奖状，也不排名次。</span>
+      </div>
+      <div class="top-center">
+        <div class="pill-group" role="group" aria-label="排序方式">
+          <button type="button" data-action="set-sort" data-sort="latest" aria-pressed="${state.view === 'board' && state.sort === 'latest'}">最新</button>
+          <button type="button" data-action="set-sort" data-sort="waiting" aria-pressed="${state.view === 'board' && state.sort === 'waiting'}">有人在等</button>
+        </div>
+        ${themeSwitchHTML('theme-switch')}
+      </div>
+      <div class="top-right">
+        <span class="visitors">今天 ${state.todayVisitors} 个人来过</span>
+        <button type="button" class="text-btn" data-action="go-light"><span class="lamp-dot" aria-hidden="true"></span> 值班灯</button>
+        <button type="button" class="text-btn" aria-expanded="${state.settingsOpen}" data-action="toggle-settings">${svgIcon('gear')} 设置</button>
+      </div>
+    </header>`;
+  }
+
+  function leftRailHTML() {
+    const boards = state.minorMode ? BOARDS.filter(b => b !== '互助问答') : BOARDS;
+    if (state.minorMode && state.board === '互助问答') state.board = '全部';
+    const myCid = getClientId(false);
+    const myCount = myCid ? state.posts.filter(p => p.clientId === myCid).length : 0;
+
+    return `<aside class="rail-left" aria-label="板块与设施">
+      <div class="box">
+        <h2 class="box-title">广场板块</h2>
+        <div class="nav-list" role="group" aria-label="板块筛选">
+          ${boards.map(b => {
+            const cnt = typeof state.boardCounts[b] === 'number' ? state.boardCounts[b] : 0;
+            const active = state.view === 'board' && !state.mineOnly && state.board === b;
+            return `<button type="button" class="nav-item" data-action="set-board" data-board="${esc(b)}" aria-pressed="${active}"><span>${esc(b)}</span><span class="nav-count">${cnt}</span></button>`;
+          }).join('')}
+          <button type="button" class="nav-item" data-action="toggle-mine" aria-pressed="${state.view === 'board' && state.mineOnly}"><span>我的动态</span><span class="nav-count">${myCount}</span></button>
+        </div>
+      </div>
+      <div class="box">
+        <h2 class="box-title">广场设施</h2>
+        <div class="nav-list">
+          <button type="button" class="nav-item" data-action="go-board"${state.view === 'board' ? ' aria-current="page"' : ''}><span class="nav-main">${svgIcon('board')}<span>布告板</span></span><span class="nav-count">${state.totalVisible} 条</span></button>
+          <button type="button" class="nav-item" data-action="go-light"${state.view === 'light' ? ' aria-current="page"' : ''}><span class="nav-main">${svgIcon('lamp')}<span>值班灯</span></span><span class="nav-count">亮着 <span class="lamp-dot" aria-hidden="true"></span></span></button>
+          <button type="button" class="nav-item" data-action="go-bench"${state.view === 'bench' ? ' aria-current="page"' : ''}><span class="nav-main">${svgIcon('bench')}<span>长椅</span></span><span class="nav-count">可坐</span></button>
+        </div>
+      </div>
+      <div class="box id-ticket">
+        <div class="id-sub">此刻的匿名名牌</div>
+        <div class="id-row">
+          <strong>${esc(state.draft.anonName)}</strong>
+          <button type="button" class="text-btn" style="padding:3px 8px" data-action="roll-name">${svgIcon('refresh')} 换一个</button>
+        </div>
+      </div>
+    </aside>`;
+  }
+
+  function rightRailHTML() {
+    const totalMood = Object.values(state.moodCounts).reduce((a, b) => a + b, 0) || 1;
+    return `<aside class="rail-right" aria-label="值班灯与情绪色带">
+      <div class="box side-light">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span class="lamp-dot" aria-hidden="true"></span>
+          <h2 class="box-title" style="margin:0">灯一直亮着。</h2>
+        </div>
+        <p style="margin:0;font-size:12px;line-height:1.7;color:var(--muted)">这里的人都在学着自己走过去。如果你现在很难，可以先打电话——那边是真的有人在。</p>
+        <div class="light-btns">
+          <a class="main" href="tel:12356">${svgIcon('phone')} 心理援助热线 12356</a>
+          <a class="sec" href="tel:120">紧急 120</a>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn-ghost" style="flex:1;padding:6px 8px" data-action="copy-text" data-copy="12356">复制号码</button>
+          <button type="button" class="btn-ghost" style="flex:1;padding:6px 8px" data-action="go-light">打开值班灯</button>
+        </div>
+      </div>
+      <div class="box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px">
+          <h2 class="box-title" style="margin:0">此刻的情绪色带</h2>
+          ${state.moodFilter ? '<button type="button" class="text-btn" style="padding:2px 7px;font-size:11px" data-action="clear-mood">全部</button>' : ''}
+        </div>
+        <div class="horizon-bar" aria-hidden="true">
+          ${MOODS.map(m => {
+            const c = state.moodCounts[m.key] || 0;
+            return c ? `<span class="horizon-seg" style="width:${((c / totalMood) * 100).toFixed(1)}%;background:${m.color}"></span>` : '';
+          }).join('')}
+        </div>
+        <div class="mood-filters" role="group" aria-label="按情绪色块筛选">
+          ${MOODS.map(m => `<button type="button" class="mood-filter" data-action="set-mood" data-mood="${m.key}" aria-pressed="${state.moodFilter === m.key}"><span class="mood-dot" style="background:${m.color}"></span><span>${m.key}</span></button>`).join('')}
+        </div>
+      </div>
+      <div class="box">
+        <h2 class="box-title">去别处走走</h2>
+        <div class="nav-list">
+          <button type="button" class="nav-item" data-action="go-bench"><span>去长椅坐坐</span><span class="nav-count">纸条与呼吸</span></button>
+          <button type="button" class="nav-item" data-action="set-sort" data-sort="waiting"><span>看看有人在等</span><span class="nav-count">久候的帖子</span></button>
+        </div>
+        <p style="margin:10px 0 0;font-size:12px;line-height:1.65;color:var(--muted)">这里是同伴之间的相互支持，不是心理咨询或医疗建议。</p>
+      </div>
+    </aside>`;
+  }
+
+  function heroBannerHTML() {
+    return `<section class="hero-banner" aria-label="广场序言">
+      <div class="hero-copy">
+        <h2 class="hero-greeting">${greetingByHour()}</h2>
+        <p class="hero-desc">不用整理好情绪再开口。写给同样穿过今天的人听。</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 220 106">
+          <path d="M0 78 Q55 58 112 72 T220 68 L220 106 L0 106 Z" fill="var(--hero-hill)"/>
+          <path d="M0 90 Q70 82 140 90 T220 86 L220 106 L0 106 Z" fill="var(--hero-water)" opacity=".65"/>
+          <rect x="44" y="42" width="5" height="38" rx="2" fill="var(--green)" opacity=".65"/>
+          <rect x="92" y="42" width="5" height="38" rx="2" fill="var(--green)" opacity=".65"/>
+          <rect x="40" y="34" width="61" height="24" rx="4" fill="var(--card)" stroke="var(--green)" stroke-width="1.6"/>
+          <rect x="48" y="40" width="14" height="10" rx="2" fill="var(--active)"/>
+          <rect x="66" y="41" width="12" height="9" rx="2" fill="var(--warm-glow)"/>
+          <rect x="82" y="42" width="12" height="8" rx="2" fill="var(--soft)"/>
+          <rect x="132" y="64" width="38" height="4" rx="2" fill="var(--green)" opacity=".75"/>
+          <rect x="138" y="68" width="4" height="10" rx="1.5" fill="var(--green)" opacity=".65"/>
+          <rect x="160" y="68" width="4" height="10" rx="1.5" fill="var(--green)" opacity=".65"/>
+          <rect x="184" y="30" width="3.5" height="48" rx="1.5" fill="var(--green)" opacity=".75"/>
+          <circle cx="185.8" cy="27" r="14" fill="var(--lamp)" opacity=".28"/>
+          <circle cx="185.8" cy="27" r="6" fill="var(--lamp)"/>
+        </svg>
+      </div>
+    </section>`;
+  }
+
+  function settingsBoxHTML() {
+    if (!state.settingsOpen) return '';
+    return `<div class="settings-panel">
+      <div class="set-row">
+        <div>
+          <div class="set-title">未成年保护模式</div>
+          <div class="set-desc">隐藏「互助问答」板块，隐藏「我也这样」与回应入口，只保留安静阅读与自己发帖。</div>
+        </div>
+        <label class="switch"><input type="checkbox" data-action="toggle-minor"${state.minorMode ? ' checked' : ''} aria-label="未成年保护模式"><span class="switch-track"></span></label>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-title">清除个人痕迹</div>
+          <div class="set-desc">移除你在这台设备上留下的帖子、回应、长椅纸条与本地记录。</div>
+        </div>
+        <button type="button" class="btn-warn" data-action="ask-clear">清掉所有记录</button>
+      </div>
+      ${state.confirmClear ? `<div class="confirm-box">
+        <div>确定清掉吗？你发过的帖子、回应与纸条都会移除，恢复到初始示例状态。</div>
+        <div class="confirm-acts">
+          <button type="button" class="btn-ghost" data-action="cancel-clear">先留着</button>
+          <button type="button" class="btn-warn" data-action="do-clear">确认清掉</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }
+
+  function composerHTML() {
+    const boards = state.minorMode ? POST_BOARDS.filter(b => b !== '互助问答') : POST_BOARDS;
+    if (!boards.includes(state.draft.board)) state.draft.board = boards[0];
+
+    const careHTML = state.carePrompt ? `<div class="care-card" role="region" aria-label="支持提示">
+      <h3>这条听起来很重。</h3>
+      <p>你会被看见。只是有些话需要一个真人来听。</p>
+      <div class="care-btns">
+        <a class="tel-btn" href="tel:12356">${svgIcon('phone')} 打 12356</a>
+        <button type="button" class="tel-btn alt" data-action="copy-text" data-copy="12356">复制 12356</button>
+        <a class="tel-btn alt" href="tel:120">紧急 120</a>
+        <button type="button" class="btn-ghost" data-action="force-publish">还是发出去</button>
+      </div>
+      <p style="margin:0;font-size:12px;color:var(--muted)">把这条发出去也没关系。我们只是先问你一句。</p>
+    </div>` : '';
+
+    if (!state.composerOpen && !state.draft.body && !state.carePrompt) {
+      return `<div class="comp-bar">
+        <button type="button" class="comp-prompt-btn" data-action="open-composer">此刻想说点什么？不用写完整，写到哪算哪…</button>
+        <div class="comp-quick-moods">
+          ${MOODS.map(m => `<button type="button" class="dot-pick" title="用「${m.key}」开始写" aria-label="用情绪「${m.key}」开始写" data-action="quick-mood" data-mood="${m.key}"><span style="background:${m.color}"></span></button>`).join('')}
+          <button type="button" class="btn-primary" style="padding:7px 15px" data-action="open-composer">${svgIcon('pen')} 写一条</button>
+        </div>
+      </div>`;
+    }
+
+    const moodObj = MOOD_MAP[state.draft.mood] || MOODS[0];
+    return `${careHTML}
+    <section class="composer" aria-label="写一条动态">
+      <div class="comp-ribbon" style="background:linear-gradient(90deg,${moodObj.color},transparent)" aria-hidden="true"></div>
+      <div class="comp-head">
+        <span class="comp-label">现在是什么感觉 · ${esc(moodObj.desc)}</span>
+        <button type="button" class="text-btn" style="padding:2px 8px" data-action="close-composer">收起</button>
+      </div>
+      <div class="moods" role="group" aria-label="感觉色块">
+        ${MOODS.map(m => `<button type="button" class="mood-btn" data-action="draft-mood" data-mood="${m.key}" aria-pressed="${state.draft.mood === m.key}"><span class="swatch" style="background:${m.color}"></span><span>${m.key}</span></button>`).join('')}
+      </div>
+      <div class="chips" role="group" aria-label="发到哪里" style="margin-bottom:10px">
+        ${boards.map(b => `<button type="button" class="chip" data-action="draft-board" data-board="${esc(b)}" aria-pressed="${state.draft.board === b}">${esc(b)}</button>`).join('')}
+      </div>
+      <div class="textarea-wrap">
+        <textarea id="v2-draft-body" class="textarea" maxlength="500" placeholder="想到哪写到哪。写不完也可以发。">${esc(state.draft.body)}</textarea>
+        <span class="counter" id="v2-draft-count">${state.draft.body.length}/500</span>
+      </div>
+      ${state.publishError ? `<div class="form-err"><span>${esc(state.publishError)}</span><button type="button" class="text-btn" data-action="submit-post">重试</button></div>` : ''}
+      <div class="comp-foot">
+        <div class="comp-opts">
+          <label class="switch-label">
+            <span class="switch"><input type="checkbox" data-action="draft-no-advice"${state.draft.noAdvice ? ' checked' : ''} aria-label="只要有人听见，不要建议"><span class="switch-track"></span></span>
+            <span>只要有人听见，不要建议</span>
+          </label>
+          <span style="font-size:12px;color:var(--muted)">署名：<strong>${esc(state.draft.anonName)}</strong> <button type="button" class="text-btn" style="padding:2px 6px" data-action="roll-name">换一个</button></span>
+        </div>
+        <button type="button" class="btn-primary" data-action="submit-post">${svgIcon('send')} 放上去</button>
+      </div>
+    </section>`;
+  }
+
+  function inlineCommentsHTML(post) {
+    const myCid = getClientId(false);
+    const previews = post.previewReplies || [];
+    const inlineOpen = state.inlineOpenIds.has(post.id);
+    if (!previews.length && !inlineOpen) return '';
+    const replyPh = !post.allowAdvice ? '对方只想被听见。先接一句情绪，再说你的想法。' : '写一句温和的回应…';
+    const draft = state.inlineDrafts[post.id] || '';
+    const err = state.inlineErrors[post.id] || '';
+    const tooLong = !post.allowAdvice && draft.trim().length > 120;
+
+    return `<div class="inline-comments">
+      ${previews.map(rep => {
+        const folded = rep.status === 'folded' && !state.unfoldedIds.has(rep.id);
+        if (folded) return `<div class="inline-item"><button type="button" class="folded-toggle" data-action="unfold" data-id="${esc(rep.id)}"><span class="folded-title">这条回应被折叠了 · 点开看看</span></button></div>`;
+        const isMy = Boolean(myCid && rep.clientId === myCid);
+        return `<div class="inline-item">
+          <div class="inline-text"><span class="inline-author">${esc(rep.anonName)}：</span>${esc(rep.body)}<span class="inline-time">${esc(relTime(rep.createdAt))}</span></div>
+          <span class="inline-acts">
+            ${isMy ? `<button type="button" class="text-btn" style="padding:1px 6px;font-size:11px;color:var(--warn)" data-action="delete-reply" data-id="${esc(rep.id)}">删除</button>` : ''}
+            <button type="button" class="text-btn" style="padding:1px 6px;font-size:11px" data-action="report-reply" data-id="${esc(rep.id)}">举报</button>
+          </span>
+        </div>`;
+      }).join('')}
+      ${post.replyCount > previews.length ? `<button type="button" class="inline-more" data-action="open-post" data-id="${esc(post.id)}">查看全部 ${post.replyCount} 条楼层回应</button>` : ''}
+      ${inlineOpen ? (state.minorMode
+        ? '<div class="slow-hint" style="color:var(--muted)">当前处于未成年保护模式，仅保留阅读与自己发帖。</div>'
+        : `<div class="inline-form">
+            <div class="inline-row">
+              <textarea class="inline-input" data-inline-input="${esc(post.id)}" maxlength="500" placeholder="${esc(replyPh)}">${esc(draft)}</textarea>
+              <button type="button" class="btn-primary" data-action="send-inline-reply" data-id="${esc(post.id)}">回应</button>
+            </div>
+            <div class="slow-hint" data-inline-hint="${esc(post.id)}">${tooLong ? '有点长了。要不要只说最想说的那一句？' : esc(err)}</div>
+          </div>`) : ''}
+    </div>`;
+  }
+
+  function postCardHTML(post, inDetail) {
+    const myCid = getClientId(false);
+    const isMine = Boolean(myCid && post.clientId === myCid);
+    if (post.status === 'folded' && !state.unfoldedIds.has(post.id)) {
+      return `<article class="card card-folded" data-post="${esc(post.id)}">
+        <button type="button" class="folded-toggle" data-action="unfold" data-id="${esc(post.id)}">
+          <div class="folded-title">这条被折叠了 · 点开看看</div>
+          <div class="folded-sub">可能不太合适，也可能只是被误伤了。你自己判断。</div>
+        </button>
+      </article>`;
+    }
+    const myReacts = post.myReactions || [];
+    const showWait = !inDetail && state.sort === 'waiting' && isWaitingPost(post);
+    const expanded = inDetail || state.expandedIds.has(post.id);
+    const needsExpand = !inDetail && (post.body.length > 160 || post.body.split('\n').length > 6);
+    const menuOpen = state.openMenuId === post.id;
+    const moodColor = (MOOD_MAP[post.mood] && MOOD_MAP[post.mood].color) || '#4a655b';
+    const r = post.reactions || { hug: 0, heard: 0, meToo: 0 };
+
+    return `<article class="card" data-post="${esc(post.id)}">
+      <span class="card-accent" style="background:${moodColor}" aria-hidden="true"></span>
+      ${showWait ? `<div class="wait-badge">${svgIcon('clock')} 有人在这条下面等了很久</div>` : ''}
+      <div class="card-head">
+        <span class="mood-pill"><span class="mood-dot" style="background:${moodColor}"></span><span>${esc(post.mood)}</span></span>
+        <span class="anon">${esc(post.anonName)}</span>
+        <span>${esc(relTime(post.createdAt))}</span>
+        <span class="tag">${esc(post.board)}</span>
+        ${post.care ? '<span class="care-tag">有人在等</span>' : ''}
+      </div>
+      ${inDetail
+        ? `<p class="body">${esc(post.body)}</p>`
+        : `<button type="button" class="card-open" data-action="open-post" data-id="${esc(post.id)}"><p class="body${expanded ? '' : ' clamped'}">${esc(post.body)}</p></button>`}
+      ${needsExpand ? `<button type="button" class="expand-btn" data-action="toggle-expand" data-id="${esc(post.id)}">${expanded ? '收起' : '展开'}</button>` : ''}
+      ${!post.allowAdvice ? '<p class="no-advice">作者说：我不要建议，只要有人听见</p>' : ''}
+      <div class="actions">
+        <div class="react-group">
+          <button type="button" class="react" data-action="react" data-id="${esc(post.id)}" data-type="hug" aria-pressed="${myReacts.includes('hug')}">${svgIcon('hug')} 抱一下 ${r.hug || 0}</button>
+          <button type="button" class="react" data-action="react" data-id="${esc(post.id)}" data-type="heard" aria-pressed="${myReacts.includes('heard')}">${svgIcon('heard')} 我在听 ${r.heard || 0}</button>
+          ${state.minorMode ? '' : `<button type="button" class="react" data-action="react" data-id="${esc(post.id)}" data-type="meToo" aria-pressed="${myReacts.includes('meToo')}">${svgIcon('meToo')} 我也这样 ${r.meToo || 0}</button>`}
+        </div>
+        <div class="right-acts">
+          ${inDetail ? '' : `<button type="button" class="reply-btn" aria-expanded="${state.inlineOpenIds.has(post.id)}" data-action="toggle-inline" data-id="${esc(post.id)}">${svgIcon('comment')} 回应 ${post.replyCount || 0}</button>`}
+          ${inDetail ? '' : `<button type="button" class="reply-btn" data-action="open-post" data-id="${esc(post.id)}">看楼层</button>`}
+          <div class="menu-wrap">
+            <button type="button" class="icon-btn" aria-label="更多操作" aria-expanded="${menuOpen}" data-action="toggle-menu" data-id="${esc(post.id)}">${svgIcon('more')}</button>
+            ${menuOpen ? `<div class="menu" role="menu">
+              <button type="button" role="menuitem" data-action="report-post" data-id="${esc(post.id)}">举报这条</button>
+              ${isMine ? `<button type="button" role="menuitem" class="warn" data-action="delete-post" data-id="${esc(post.id)}">删除这条</button>` : ''}
+            </div>` : ''}
+          </div>
+        </div>
+      </div>
+      ${inDetail ? '' : inlineCommentsHTML(post)}
+    </article>`;
+  }
+
+  function filteredPosts() {
+    const myCid = getClientId(false);
+    const q = state.search.trim().toLowerCase();
+    return state.posts.filter(p => {
+      if (state.minorMode && p.board === '互助问答') return false;
+      if (state.mineOnly && (!myCid || p.clientId !== myCid)) return false;
+      if (state.moodFilter && p.mood !== state.moodFilter) return false;
+      if (q && !`${p.body}\n${p.anonName}\n${p.board}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function feedHTML() {
+    const list = filteredPosts();
+    if (!list.length) {
+      if (state.search.trim() || state.moodFilter) {
+        return `<div class="empty">没有找到相关动态。<br><button type="button" data-action="clear-filters">查看全部动态</button></div>`;
+      }
+      if (state.mineOnly) return '<div class="empty">你还没有发过动态。点上方「写一条」留下一句话吧。</div>';
+      return '<div class="empty">这里还很安静。要不要做第一个说话的人？</div>';
+    }
+    return list.map(p => postCardHTML(p, false)).join('');
+  }
+
+  function boardViewHTML() {
+    const boards = state.minorMode ? BOARDS.filter(b => b !== '互助问答') : BOARDS;
+    return `<div class="mobile-bar">
+      <div class="mobile-top">
+        ${themeSwitchHTML('')}
+        <button type="button" class="chip" data-action="go-bench">长椅坐坐</button>
+      </div>
+      <div class="chips" role="group" aria-label="板块筛选">
+        ${boards.map(b => `<button type="button" class="chip" data-action="set-board" data-board="${esc(b)}" aria-pressed="${!state.mineOnly && state.board === b}">${esc(b)}</button>`).join('')}
+        <button type="button" class="chip" data-action="toggle-mine" aria-pressed="${state.mineOnly}">我的动态</button>
+      </div>
+    </div>
+    ${settingsBoxHTML()}
+    ${heroBannerHTML()}
+    ${composerHTML()}
+    <div class="search-row">
+      ${svgIcon('search')}
+      <input id="v2-search" type="search" value="${esc(state.search)}" placeholder="搜索动态内容、署名或板块…" aria-label="搜索动态">
+      ${(state.search || state.moodFilter) ? '<button type="button" class="text-btn" style="padding:2px 8px" data-action="clear-filters">清空</button>' : ''}
+    </div>
+    <div id="v2-feed">${feedHTML()}</div>
+    <p class="disclaimer">这里是同伴之间的相互支持，不是心理咨询或医疗建议。</p>`;
+  }
+
+  function postViewHTML() {
+    const post = state.posts.find(p => p.id === state.activePostId);
+    const back = `<div class="floor-head"><button type="button" class="back-pill" data-action="back-board">${svgIcon('back')} 返回动态广场</button><span class="visitors">1 楼为主帖</span></div>`;
+    if (!post) return `${back}<div class="empty">这条内容找不到了。</div>`;
+    const myCid = getClientId(false);
+    const replyPh = !post.allowAdvice ? '对方只想被听见。先接一句情绪，再说你的想法。' : '写下你想回应的话。';
+    const tooLong = !post.allowAdvice && state.replyDraft.trim().length > 120;
+
+    return `${back}
+    ${settingsBoxHTML()}
+    ${postCardHTML(post, true)}
+    ${post.care ? '<div class="confirm-box" style="margin-bottom:14px">这条需要被温和听见。如果需要真人热线，可以随时去 <button type="button" class="text-btn" style="padding:0 5px;color:var(--green)" data-action="go-light">值班灯</button> 看看。</div>' : ''}
+    <div class="replies-head">全部回应 ${state.replies.length}</div>
+    ${!state.replies.length ? '<div class="empty">还没有人回应。你的一句话可能就是那一句。</div>' : state.replies.map((rep, idx) => {
+      if (rep.status === 'folded' && !state.unfoldedIds.has(rep.id)) {
+        return `<div class="reply-item card-folded"><button type="button" class="folded-toggle" data-action="unfold" data-id="${esc(rep.id)}"><div class="folded-title">${idx + 2} 楼被折叠了 · 点开看看</div><div class="folded-sub">可能不太合适，也可能只是被误伤了。你自己判断。</div></button></div>`;
+      }
+      const isMy = Boolean(myCid && rep.clientId === myCid);
+      const mOpen = state.openMenuId === rep.id;
+      return `<div class="reply-item">
+        <div class="card-head" style="justify-content:space-between;margin-bottom:6px">
+          <span><span class="floor-tag">${idx + 2} 楼</span> <span class="anon" style="font-size:14px">${esc(rep.anonName)}</span> · ${esc(relTime(rep.createdAt))}</span>
+          <div class="menu-wrap">
+            <button type="button" class="icon-btn" style="width:26px;height:26px" aria-label="更多操作" aria-expanded="${mOpen}" data-action="toggle-menu" data-id="${esc(rep.id)}">${svgIcon('more')}</button>
+            ${mOpen ? `<div class="menu" role="menu">
+              <button type="button" role="menuitem" data-action="report-reply" data-id="${esc(rep.id)}">举报这条</button>
+              ${isMy ? `<button type="button" role="menuitem" class="warn" data-action="delete-reply" data-id="${esc(rep.id)}">删除这条</button>` : ''}
+            </div>` : ''}
+          </div>
+        </div>
+        <p class="body">${esc(rep.body)}</p>
+      </div>`;
+    }).join('')}
+    ${state.minorMode ? '<p class="disclaimer">当前处于未成年保护模式，仅保留阅读与自己发帖。</p>' : `<div class="reply-composer">
+      <textarea id="v2-reply-input" class="textarea" maxlength="500" placeholder="${esc(replyPh)}">${esc(state.replyDraft)}</textarea>
+      <div class="reply-foot">
+        <span class="slow-hint" id="v2-reply-hint">${tooLong ? '有点长了。要不要只说最想说的那一句？' : esc(state.replyError)}</span>
+        <button type="button" class="btn-primary" data-action="send-reply" data-id="${esc(post.id)}">${svgIcon('send')} 回应</button>
+      </div>
+    </div>`}
+    <p class="disclaimer">这里是同伴之间的相互支持，不是心理咨询或医疗建议。</p>`;
+  }
+
+  function lightViewHTML() {
+    return `<div class="floor-head"><button type="button" class="back-pill" data-action="back-board">${svgIcon('back')} 返回动态广场</button></div>
+    ${settingsBoxHTML()}
+    <div class="sanctuary-card">
+      <div class="light-centerpiece">
+        <div class="light-orb" aria-hidden="true">${svgIcon('lamp')}</div>
+        <div>
+          <h3 style="margin:0 0 4px">灯一直亮着。</h3>
+          <p style="margin:0">这里的人都在学着自己走过去。如果你现在很难，可以先打电话——那边是真的有人在。</p>
+        </div>
+      </div>
+      <div class="light-btns">
+        <a class="main" href="tel:12356">${svgIcon('phone')} 心理援助热线 12356</a>
+        <button type="button" class="sec" data-action="copy-text" data-copy="12356">复制 12356</button>
+        <a class="sec" href="tel:120">紧急 120</a>
+        <button type="button" class="sec" data-action="copy-text" data-copy="120">复制 120</button>
+      </div>
+      <p style="font-size:12px">这里是同伴之间的相互支持，不是心理咨询或医疗建议。</p>
+      <div style="margin-top:18px"><button type="button" class="btn-ghost" data-action="back-board">回去看看布告板</button></div>
+    </div>`;
+  }
+
+  function benchViewHTML() {
+    const note = state.benchNotes[state.benchIndex];
+    return `<div class="floor-head"><button type="button" class="back-pill" data-action="back-board">${svgIcon('back')} 返回动态广场</button></div>
+    ${settingsBoxHTML()}
+    <div class="sanctuary-card bench-stage">
+      <div>
+        <h3>长椅 · 坐一会儿</h3>
+        <p>这里不说话也可以。坐下来歇三分钟，或者给下一位坐在长椅上的人留一张短纸条。</p>
+      </div>
+      <div class="bench-timer">
+        <div>
+          <div style="font-size:12px;color:var(--muted)">${state.benchSitting ? '已安静坐了' : '准备坐一会儿'}</div>
+          <div class="clock" id="v2-bench-clock">${formatClock(state.benchSec)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-primary" data-action="toggle-sit">${state.benchSitting ? '起身走走' : '坐下来'}</button>
+          <button type="button" class="btn-ghost" data-action="toggle-breath">${state.breathActive ? '停下呼吸' : '跟着呼吸'}</button>
+        </div>
+      </div>
+      ${state.breathActive ? `<div class="breath-box">
+        <div class="breath-outer" data-phase="${state.breathPhase}" aria-hidden="true">
+          <div class="breath-mid" data-phase="${state.breathPhase}">
+            <div class="breath-orb" data-phase="${state.breathPhase}"></div>
+          </div>
+        </div>
+        <div>
+          <div style="font:700 15px/1.3 var(--serif)" id="v2-breath-text">慢慢吸气 · 4 秒</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">4 秒吸气 · 2 秒停住 · 6 秒呼气</div>
+        </div>
+      </div>` : ''}
+      <div class="note-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px">
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">长椅上的纸条（${state.benchNotes.length} 张）</span>
+          <button type="button" class="text-btn" data-action="next-bench-note">${svgIcon('refresh')} 换一张</button>
+        </div>
+        ${note ? `<p class="body">${esc(note.body)}</p><div style="margin-top:9px;font-size:12px;color:var(--muted)">—— ${esc(note.anonName)} · ${esc(relTime(note.createdAt))}</div>`
+          : '<p class="body" style="color:var(--muted)">长椅上还没有纸条。你可以留第一张。</p>'}
+      </div>
+      <div>
+        <label class="comp-label" for="v2-bench-input" style="display:block;margin-bottom:6px">留一张短纸条给后来的人</label>
+        <div class="textarea-wrap">
+          <textarea id="v2-bench-input" class="textarea" style="min-height:78px" maxlength="200" placeholder="写一句温和、不催促的话…">${esc(state.benchDraft)}</textarea>
+          <span class="counter" id="v2-bench-count">${state.benchDraft.length}/200</span>
+        </div>
+        ${state.benchError ? `<div class="slow-hint">${esc(state.benchError)}</div>` : ''}
+        <div style="display:flex;justify-content:flex-end;margin-top:9px">
+          <button type="button" class="btn-primary" data-action="submit-bench-note">留在长椅上</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function render() {
+    const animCls = state.anim === 'back' ? ' anim-back' : state.anim === 'fwd' ? ' anim-fwd' : '';
+    let main = '';
+    if (state.view === 'post') main = postViewHTML();
+    else if (state.view === 'light') main = lightViewHTML();
+    else if (state.view === 'bench') main = benchViewHTML();
+    else main = boardViewHTML();
+    appEl.innerHTML = `${topbarHTML()}<div class="shell">${leftRailHTML()}<main class="main${animCls}">${main}</main>${rightRailHTML()}</div>`;
+    state.anim = '';
+    bindInputs();
+  }
+
+  function bindInputs() {
+    const draftBox = appEl.querySelector('#v2-draft-body');
+    if (draftBox && !draftBox.dataset.bound) {
+      draftBox.dataset.bound = '1';
+      draftBox.addEventListener('input', () => {
+        state.draft.body = draftBox.value;
+        const c = appEl.querySelector('#v2-draft-count');
+        if (c) c.textContent = `${draftBox.value.length}/500`;
+      });
+    }
+    const searchBox = appEl.querySelector('#v2-search');
+    if (searchBox && !searchBox.dataset.bound) {
+      searchBox.dataset.bound = '1';
+      searchBox.addEventListener('input', () => {
+        state.search = searchBox.value;
+        const feed = appEl.querySelector('#v2-feed');
+        if (feed) { feed.innerHTML = feedHTML(); bindInputs(); }
+      });
+    }
+    const replyBox = appEl.querySelector('#v2-reply-input');
+    if (replyBox && !replyBox.dataset.bound) {
+      replyBox.dataset.bound = '1';
+      replyBox.addEventListener('input', () => {
+        state.replyDraft = replyBox.value; state.replyError = '';
+        const post = state.posts.find(p => p.id === state.activePostId);
+        const hint = appEl.querySelector('#v2-reply-hint');
+        if (hint) hint.textContent = (post && !post.allowAdvice && replyBox.value.trim().length > 120) ? '有点长了。要不要只说最想说的那一句？' : '';
+      });
+    }
+    for (const boxEl of appEl.querySelectorAll('[data-inline-input]')) {
+      if (boxEl.dataset.bound) continue;
+      boxEl.dataset.bound = '1';
+      boxEl.addEventListener('input', () => {
+        const pid = boxEl.dataset.inlineInput;
+        state.inlineDrafts[pid] = boxEl.value; state.inlineErrors[pid] = '';
+        const post = state.posts.find(p => p.id === pid);
+        const hint = appEl.querySelector(`[data-inline-hint="${cssEsc(pid)}"]`);
+        if (hint) hint.textContent = (post && !post.allowAdvice && boxEl.value.trim().length > 120) ? '有点长了。要不要只说最想说的那一句？' : '';
+      });
+    }
+    const benchBox = appEl.querySelector('#v2-bench-input');
+    if (benchBox && !benchBox.dataset.bound) {
+      benchBox.dataset.bound = '1';
+      benchBox.addEventListener('input', () => {
+        state.benchDraft = benchBox.value; state.benchError = '';
+        const c = appEl.querySelector('#v2-bench-count');
+        if (c) c.textContent = `${benchBox.value.length}/200`;
+      });
+    }
+  }
+
+  function submitPost(forceCare) {
+    const body = state.draft.body.trim();
+    if (!body) { state.publishError = '先写下一点什么再放上去。'; renderAndKeepFocus('#v2-draft-body'); return; }
+    if (!forceCare && hasSensitiveWord(body)) {
+      state.carePrompt = true; state.publishError = '';
+      renderAndKeepFocus('.care-card a, [data-action="force-publish"]');
+      return;
+    }
+    try {
+      const cid = getClientId(true);
+      lsSet('plaza.v2.anonName', state.draft.anonName);
+      const created = Store.createPost({
+        board: state.draft.board, mood: state.draft.mood, body,
+        allowAdvice: !state.draft.noAdvice, care: Boolean(forceCare) || hasSensitiveWord(body),
+        clientId: cid, anonName: state.draft.anonName
+      });
+      state.draft = { mood: '沉', board: state.draft.board, body: '', noAdvice: false, anonName: state.draft.anonName };
+      state.publishError = ''; state.carePrompt = false; state.composerOpen = false; state.mineOnly = false;
+      if (state.board !== '全部' && state.board !== created.board) state.board = '全部';
+      refreshData();
+      renderAndKeepFocus('');
+      showToast('放上去了。');
+    } catch (err) {
+      state.publishError = (err && err.code === 429 && err.retryAfter)
+        ? `歇一下，${err.retryAfter} 秒后再放上去，草稿还在。` : '没放上去，草稿还在。';
+      renderAndKeepFocus('[data-action="submit-post"]');
+    }
+  }
+
+  function submitReply(postId, inlineMode) {
+    const body = (inlineMode ? (state.inlineDrafts[postId] || '') : state.replyDraft).trim();
+    if (!body) {
+      if (inlineMode) { state.inlineErrors[postId] = '写一句想说的话再回应。'; renderAndKeepFocus(`[data-inline-input="${cssEsc(postId)}"]`); }
+      else { state.replyError = '写一句想说的话再回应。'; renderAndKeepFocus('#v2-reply-input'); }
+      return;
+    }
+    try {
+      Store.createReply(postId, { body, clientId: getClientId(true), anonName: getAnonName(true) });
+      if (inlineMode) { state.inlineDrafts[postId] = ''; state.inlineErrors[postId] = ''; }
+      else { state.replyDraft = ''; state.replyError = ''; }
+      refreshData();
+      renderAndKeepFocus(inlineMode ? `[data-inline-input="${cssEsc(postId)}"]` : '#v2-reply-input');
+      showToast('回应已放上去。');
+    } catch (err) {
+      const msg = (err && err.code === 429 && err.retryAfter) ? `歇一下，${err.retryAfter} 秒后再回应。` : '没发出去，刚才写的还在。';
+      if (inlineMode) state.inlineErrors[postId] = msg; else state.replyError = msg;
+      renderAndKeepFocus(inlineMode ? `[data-action="send-inline-reply"][data-id="${cssEsc(postId)}"]` : '[data-action="send-reply"]');
+    }
+  }
+
+  /* ===== 事件委托与键盘退出 ===== */
+  appEl.addEventListener('click', e => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-action]') : null;
+    if (!btn) return;
+    const act = btn.dataset.action, fKey = focusKeyFor(btn);
+
+    if (act === 'set-theme') {
+      state.theme = validTheme(btn.dataset.theme);
+      document.documentElement.dataset.theme = state.theme;
+      lsSet('plaza.v2.theme', state.theme);
+      renderAndKeepFocus(fKey);
+      return;
+    }
+    if (act === 'go-board' || act === 'back-board') { state.mineOnly = false; navigate('board', 'back'); return; }
+    if (act === 'go-light') { navigate('light', 'fwd'); return; }
+    if (act === 'go-bench') { state.benchNotes = Store.listBench(); navigate('bench', 'fwd'); return; }
+    if (act === 'copy-text') { copyText(btn.dataset.copy || ''); return; }
+    if (act === 'open-composer') { state.composerOpen = true; renderAndKeepFocus('#v2-draft-body'); return; }
+    if (act === 'close-composer') { state.composerOpen = false; state.carePrompt = false; renderAndKeepFocus('[data-action="open-composer"]'); return; }
+    if (act === 'quick-mood') { state.composerOpen = true; state.draft.mood = btn.dataset.mood; renderAndKeepFocus('#v2-draft-body'); return; }
+
+    if (act === 'toggle-settings') { state.settingsOpen = !state.settingsOpen; state.confirmClear = false; renderAndKeepFocus(fKey); return; }
+    if (act === 'ask-clear') { state.confirmClear = true; renderAndKeepFocus('[data-action="cancel-clear"]'); return; }
+    if (act === 'cancel-clear') { state.confirmClear = false; renderAndKeepFocus('[data-action="ask-clear"]'); return; }
+    if (act === 'do-clear') {
+      Store.clearAll();
+      state.minorMode = false; state.settingsOpen = false; state.confirmClear = false; state.mineOnly = false;
+      state.moodFilter = ''; state.composerOpen = false; state.inlineOpenIds.clear(); state.inlineDrafts = {};
+      state.draft = { mood: '沉', board: '随便说说', body: '', noAdvice: false, anonName: randomName() };
+      state.benchNotes = Store.listBench(); state.benchIndex = 0;
+      refreshData();
+      renderAndKeepFocus('[data-action="toggle-settings"]');
+      showToast('这台设备上的记录已经清掉了。');
+      return;
+    }
+
+    if (act === 'set-sort') { state.sort = btn.dataset.sort; state.view = 'board'; refreshData(); renderAndKeepFocus(fKey); return; }
+    if (act === 'set-board') {
+      state.board = btn.dataset.board; state.mineOnly = false; state.view = 'board';
+      if (state.board !== '全部') state.draft.board = state.board;
+      refreshData(); renderAndKeepFocus(fKey); return;
+    }
+    if (act === 'set-mood') {
+      const m = btn.dataset.mood;
+      state.moodFilter = state.moodFilter === m ? '' : m;
+      state.view = 'board';
+      renderAndKeepFocus(fKey); return;
+    }
+    if (act === 'clear-mood') { state.moodFilter = ''; renderAndKeepFocus(''); return; }
+    if (act === 'clear-filters') { state.search = ''; state.moodFilter = ''; renderAndKeepFocus('#v2-search'); return; }
+    if (act === 'toggle-mine') { state.mineOnly = !state.mineOnly; state.board = '全部'; state.view = 'board'; refreshData(); renderAndKeepFocus(fKey); return; }
+    if (act === 'toggle-expand') { const id = btn.dataset.id; if (state.expandedIds.has(id)) state.expandedIds.delete(id); else state.expandedIds.add(id); renderAndKeepFocus(fKey); return; }
+    if (act === 'toggle-inline') {
+      const id = btn.dataset.id;
+      if (state.inlineOpenIds.has(id)) state.inlineOpenIds.delete(id); else state.inlineOpenIds.add(id);
+      renderAndKeepFocus(state.inlineOpenIds.has(id) ? `[data-inline-input="${cssEsc(id)}"]` : fKey);
+      return;
+    }
+    if (act === 'unfold') { state.unfoldedIds.add(btn.dataset.id); renderAndKeepFocus(''); return; }
+    if (act === 'open-post') { state.activePostId = btn.dataset.id; state.replyDraft = ''; state.replyError = ''; navigate('post', 'fwd'); return; }
+
+    if (act === 'react') {
+      try {
+        Store.react(btn.dataset.id, btn.dataset.type, getClientId(true));
+        refreshData(); renderAndKeepFocus(fKey);
+      } catch { showToast('刚才没记上，稍后再点一下。'); }
+      return;
+    }
+    if (act === 'toggle-menu') { const id = btn.dataset.id; state.openMenuId = state.openMenuId === id ? null : id; renderAndKeepFocus(fKey); return; }
+    if (act === 'report-post' || act === 'report-reply') {
+      state.openMenuId = null;
+      const st = Store.report(act === 'report-post' ? 'post' : 'reply', btn.dataset.id, getClientId(true));
+      refreshData(); renderAndKeepFocus('');
+      showToast(st === 'folded' ? '已收到，这条已被折叠。' : '已收到，我们会留意。');
+      return;
+    }
+    if (act === 'delete-post') {
+      state.openMenuId = null;
+      try {
+        Store.deletePost(btn.dataset.id, getClientId(false));
+        if (state.view === 'post' && state.activePostId === btn.dataset.id) navigate('board', 'back');
+        else { refreshData(); renderAndKeepFocus(''); }
+        showToast('这条已经撤下了。');
+      } catch { showToast('没撤下来，稍后再试。'); }
+      return;
+    }
+    if (act === 'delete-reply') {
+      state.openMenuId = null;
+      try {
+        Store.deleteReply(btn.dataset.id, getClientId(false));
+        refreshData(); renderAndKeepFocus('');
+        showToast('回应已撤下。');
+      } catch { showToast('没撤下来，稍后再试。'); }
+      return;
+    }
+
+    if (act === 'toggle-sit') {
+      if (state.benchSitting) { if (sitTimer) { clearInterval(sitTimer); sitTimer = 0; } state.benchSitting = false; }
+      else startSitTimer();
+      renderAndKeepFocus(fKey); return;
+    }
+    if (act === 'toggle-breath') {
+      if (state.breathActive) { if (breathTimer) { clearInterval(breathTimer); breathTimer = 0; } state.breathActive = false; }
+      else startBreathTimer();
+      renderAndKeepFocus(fKey); return;
+    }
+    if (act === 'next-bench-note') {
+      if (state.benchNotes.length > 1) state.benchIndex = (state.benchIndex + 1) % state.benchNotes.length;
+      renderAndKeepFocus(fKey); return;
+    }
+    if (act === 'submit-bench-note') {
+      const body = state.benchDraft.trim();
+      if (!body) { state.benchError = '先写一句给后来人的话。'; renderAndKeepFocus('#v2-bench-input'); return; }
+      Store.createBenchNote({ body, anonName: getAnonName(true), clientId: getClientId(true) });
+      state.benchNotes = Store.listBench(); state.benchIndex = 0; state.benchDraft = ''; state.benchError = '';
+      renderAndKeepFocus('#v2-bench-input'); showToast('纸条已经留在长椅上了。');
+      return;
+    }
+
+    if (act === 'draft-mood') { state.draft.mood = btn.dataset.mood; renderAndKeepFocus(fKey); return; }
+    if (act === 'draft-board') { state.draft.board = btn.dataset.board; renderAndKeepFocus(fKey); return; }
+    if (act === 'roll-name') { state.draft.anonName = randomName(); renderAndKeepFocus(fKey); return; }
+    if (act === 'submit-post') { submitPost(false); return; }
+    if (act === 'force-publish') { submitPost(true); return; }
+    if (act === 'send-reply') { submitReply(state.activePostId, false); return; }
+    if (act === 'send-inline-reply') { submitReply(btn.dataset.id, true); return; }
+  });
+
+  appEl.addEventListener('change', e => {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement)) return;
+    if (el.dataset.action === 'toggle-minor') {
+      state.minorMode = el.checked;
+      lsSet('plaza.v2.minor', state.minorMode ? '1' : '0');
+      if (state.minorMode && state.board === '互助问答') state.board = '全部';
+      refreshData();
+      renderAndKeepFocus('[data-action="toggle-minor"]');
+    } else if (el.dataset.action === 'draft-no-advice') {
+      state.draft.noAdvice = el.checked;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (state.carePrompt) { state.carePrompt = false; renderAndKeepFocus('[data-action="submit-post"]'); return; }
+    if (state.openMenuId) { state.openMenuId = null; renderAndKeepFocus(''); return; }
+    if (state.settingsOpen) { state.settingsOpen = false; state.confirmClear = false; renderAndKeepFocus('[data-action="toggle-settings"]'); return; }
+    if (state.composerOpen && !state.draft.body.trim()) { state.composerOpen = false; renderAndKeepFocus('[data-action="open-composer"]'); return; }
+    if (state.view !== 'board') navigate('board', 'back');
+  });
+
+  document.addEventListener('pointerdown', e => {
+    if (!state.openMenuId) return;
+    if (!(e.target instanceof Element) || !e.target.closest('.menu-wrap')) {
+      state.openMenuId = null; renderAndKeepFocus('');
+    }
+  });
+
+  refreshData();
+  render();
+})();
+</script>
+</body>
+</html>
